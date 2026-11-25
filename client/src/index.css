@@ -1,4 +1,3 @@
-
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
@@ -15,6 +14,7 @@
   --color-bg: #0a0e17;
   --color-panel: #0d1117;
   --color-surface: #11151c;
+  --color-surface2: #0f1522;
   --color-surface-raised: #151a22;
   --color-bg-secondary: #141c2d;
   --color-bg-tertiary: #0f1522;
@@ -31,24 +31,28 @@
 
   /* Accent colors */
   --color-accent: #5b8def;
-  --color-accent-dim: #3a5a94;
-  --color-accent-glow: rgba(91, 141, 239, 0.16);
-
-  /* Status colors */
-  --color-good: #4fbf82;
-  --color-good-glow: rgba(79, 191, 130, 0.14);
+  --color-accent-glow: #649bff;
+  --color-accent-dim: #324e83;
+  --color-accent-soft: #1B2843;
+  --color-accent-text: #60a5fa;
 
   /* Warning colors */
   --color-warning: #d9a441;
   --color-warning-glow: rgba(217, 164, 65, 0.14);
+  --color-warning-soft: #2B2825;
+  --color-warning-text: #fbbf24;
 
   /* Success colors */
   --color-success: #4fbf82;
---color-success-glow: rgba(79, 191, 130, 0.14);
+  --color-success-glow: rgba(79, 191, 130, 0.14);
+  --color-success-soft: #182D30;
+  --color-success-text: #34d399;
 
-/* Danger colors */
+  /* Danger colors */
   --color-danger: #e5637a;
   --color-danger-glow: rgba(229, 99, 122, 0.14);
+  --color-danger-soft: #2D202E;
+  --color-danger-text: #f87171;
 }
 
 /* ========================================
