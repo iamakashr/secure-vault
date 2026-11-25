@@ -31,7 +31,7 @@ const VaultStatus = () => {
 
             <div className="flex justify-between py-4 text-base">
               <span className="text-text-dim">Two-factor</span>
-              <span className="font-medium text-good">Enabled</span>
+              <span className="font-medium text-success">Enabled</span>
             </div>
 
             <div className="flex justify-between py-4 text-base">

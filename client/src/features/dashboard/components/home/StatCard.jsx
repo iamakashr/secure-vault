@@ -1,6 +1,6 @@
 const textColors = {
   accent: "text-accent",
-  good: "text-good",
+  success: "text-success",
   danger: "text-danger",
   default: "text-text",
 };

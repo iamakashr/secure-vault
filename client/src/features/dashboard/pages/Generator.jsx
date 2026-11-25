@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { RefreshCw, Copy } from "lucide-react";
+import { RefreshCw } from "lucide-react";
+import Toggle from "../../../components/ui/Toggle";
 
 const Generator = () => {
   const strengthPercentage = 60;
@@ -35,10 +36,10 @@ const Generator = () => {
     },
   ];
 
-  const handleToggle = (key) => {
+  const handleToggle = (key, checked) => {
     setOptions((prev) => ({
       ...prev,
-      [key]: !prev[key],
+      [key]: checked,
     }));
   };
   return (
@@ -137,22 +138,11 @@ const Generator = () => {
                 </span>
               </div>
 
-              <input
-                type="checkbox"
+              <Toggle
                 checked={options[option.key]}
-                onChange={() => handleToggle(option.key)}
-                className="sr-only"
+                onChange={(checked) => handleToggle(option.key, checked)}
+                label={option.title}
               />
-
-              <div
-                className={`flex h-7 w-12 items-center rounded-full p-1 transition-colors duration-200
-      ${options[option.key] ? "bg-accent" : "bg-bg-secondary"}
-    `}>
-                <div
-                  className={`h-5 w-5 rounded-full bg-white shadow-md transition-transform duration-200 ease-in-out
-        ${options[option.key] ? "translate-x-5" : "translate-x-0"}
-      `}></div>
-              </div>
             </label>
           ))}
         </div>

@@ -10,7 +10,7 @@ const DashboardHome = () => {
   return (
     <>
       <div className="mb-6">
-        <h1 className="text-3xl font-bold">Good evening Akash</h1>
+        <h1 className="text-4xl font-bold text-text">Good evening Akash</h1>
         <p className="text-text-dim text-sm">
           Your vault is unlocked and protected. Here’s a quick overview.
         </p>

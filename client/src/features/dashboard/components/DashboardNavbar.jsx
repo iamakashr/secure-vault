@@ -48,7 +48,7 @@ export default function DashboardNavbar({
         <button
           type="button"
           onClick={onNewItem}
-          className="flex h-10.5 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-bg transition hover:brightness-110 focus-visible:outline-offset-2">
+          className="flex h-10.5 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-sm font-semibold text-bg transition hover:bg-accent-glow focus-visible:outline-offset-2">
           <Plus size={20} strokeWidth={1.8} aria-hidden="true" />
           <span className="hidden sm:inline">New item</span>
         </button>

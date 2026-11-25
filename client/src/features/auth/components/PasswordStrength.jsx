@@ -16,7 +16,7 @@ const PasswordStrength = ({ password = "" }) => {
       ? "var(--color-border)"
       : score <= 2
         ? "var(--color-danger)"
-        : "var(--color-good)";
+        : "var(--color-success)";
 
   return (
     <div className="mt-3 mb-2">
