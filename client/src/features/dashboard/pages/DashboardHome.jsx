@@ -11,7 +11,7 @@ const DashboardHome = () => {
     <>
       <div className="mb-6">
         <h1 className="text-4xl font-bold text-text">Good evening Akash</h1>
-        <p className="text-text-dim text-sm">
+        <p className="text-text-dim text-sm mt-1">
           Your vault is unlocked and protected. Here’s a quick overview.
         </p>
       </div>

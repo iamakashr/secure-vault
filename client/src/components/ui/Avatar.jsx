@@ -6,9 +6,10 @@ const colorStyles = {
 };
 
 const sizeStyles = {
-  sm: "h-8 w-8 text-xs",
-  md: "h-10 w-10 text-sm",
-  lg: "h-12 w-12 text-base",
+  sm: "h-8 w-8 text-xs rounded-lg",
+  md: "h-10 w-10 text-sm rounded-lg",
+  lg: "h-12 w-12 text-base rounded-xl",
+  xl: "h-20 w-20 text-4xl rounded-2xl",
 };
 
 const Avatar = ({
@@ -25,7 +26,7 @@ const Avatar = ({
   return (
     <div
       aria-label={name}
-      className={`flex shrink-0 items-center justify-center rounded-lg border border-transparent font-semibold uppercase select-none overflow-hidden ${selectedSize} ${selectedColor} ${className}`}>
+      className={`flex shrink-0 items-center justify-center border border-transparent font-semibold uppercase select-none overflow-hidden ${selectedSize} ${selectedColor} ${className}`}>
       {src ? (
         <img src={src} alt={name} className="h-full w-full object-cover" />
       ) : (
