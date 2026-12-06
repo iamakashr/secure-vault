@@ -1,8 +1,8 @@
 const colorStyles = {
-  red: "bg-danger-soft text-danger-text",
-  blue: "bg-accent-soft text-accent-text",
-  yellow: "bg-warning-soft text-warning-text",
-  green: "bg-success-soft text-success-text",
+  danger: "bg-danger-soft text-danger-text",
+  default: "bg-accent-soft text-accent-text",
+  warning: "bg-warning-soft text-warning-text",
+  success: "bg-success-soft text-success-text",
 };
 
 const IconBadge = ({

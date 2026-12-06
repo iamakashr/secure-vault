@@ -58,7 +58,7 @@ const PasswordIssueCard = ({
                   name={item.name}
                   src={item.avatar}
                   size="sm"
-                  color="blue"
+                  color="accent"
                 />
                 <div>
                   <h4 className="text-sm font-semibold text-text">

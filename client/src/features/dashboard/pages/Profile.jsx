@@ -14,7 +14,7 @@ const Profile = () => {
       <div className="grid grid-cols-12 gap-6 items-start">
         <div className="col-span-7 flex flex-col gap-6">
           <section className="bg-bg-tertiary border border-border rounded-2xl p-6 flex items-center gap-4">
-            <Avatar name="Jordan Blake" size="xl" color="blue" />
+            <Avatar name="Jordan Blake" size="xl" color="accent" />
 
             <div className="flex flex-col">
               <h2 className="text-lg font-semibold text-text leading-snug">

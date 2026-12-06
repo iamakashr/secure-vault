@@ -7,7 +7,7 @@ const variants = {
 };
 
 const sizes = {
-  sm: "h-[34px] px-3 rounded-[9px] text-[13px]",
+  sm: "h-[32px] px-3 rounded-[9px] text-[13px]",
   md: "px-5 py-2.5 text-sm rounded-xl",
   lg: "px-6 py-3 text-base rounded-xl",
 };
