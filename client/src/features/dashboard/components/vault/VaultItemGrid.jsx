@@ -50,13 +50,13 @@ const VaultItemGrid = ({ item }) => {
   const strength = strengthConfig[item.strength];
 
   return (
-    <div className="col-span-12 flex items-center justify-between gap-4 rounded-xl border border-border bg-bg-tertiary p-4 transition-colors hover:border-accent">
+    <div className="col-span-12 flex items-center justify-between gap-4 rounded-xl border border-border bg-bg-tertiary p-2.5 transition-colors hover:border-accent">
       <div className="flex w-1/3 min-w-0 items-center gap-3">
         <div className="shrink-0">
           {item.type === "login" ? (
             <Avatar name={item.title} size="md" />
           ) : (
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-bg-secondary text-accent">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-bg-secondary text-accent">
               <TypeIcon size={20} />
             </div>
           )}
