@@ -1,8 +1,11 @@
+import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import DashboardSidebar from "../features/dashboard/components/DashboardSidebar.jsx";
 import DashboardNavbar from "../features/dashboard/components/DashboardNavbar.jsx";
+import VaultItemFormModal from "../features/dashboard/components/vault/VaultItemFormModal.jsx";
 
 export default function DashboardLayout() {
+  const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   return (
     <div className="min-h-screen bg-bg text-text">
       {/* Fixed sidebar on desktop */}
@@ -13,13 +16,17 @@ export default function DashboardLayout() {
       {/* Main dashboard area */}
       <div className="min-h-screen min-w-0 lg:ml-64">
         {/* Navbar component */}
-        <DashboardNavbar />
+        <DashboardNavbar onNewItem={() => setIsItemModalOpen(true)} />
 
         {/* Dashboard pages */}
         <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
           <Outlet />
         </main>
       </div>
+      <VaultItemFormModal
+        isOpen={isItemModalOpen}
+        onClose={() => setIsItemModalOpen(false)}
+      />
     </div>
   );
 }

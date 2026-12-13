@@ -44,7 +44,7 @@ const strengthConfig = {
   strong: { label: "Strong", variant: "success", icon: ShieldCheck },
 };
 
-const VaultItemGrid = ({ item }) => {
+const VaultItemList = ({ item }) => {
   const typeConfig = itemTypeConfig[item.type];
   const TypeIcon = typeConfig.icon;
   const strength = strengthConfig[item.strength];
@@ -112,4 +112,4 @@ const VaultItemGrid = ({ item }) => {
   );
 };
 
-export default VaultItemGrid;
+export default VaultItemList;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { vaultData } from "../data/vaultData.js";
 import VaultItemCard from "../components/vault/VaultItemCard.jsx";
-import VaultItemGrid from "../components/vault/VaultItemGrid.jsx";
+import VaultItemList from "../components/vault/VaultItemList.jsx";
 import VaultEmptyState from "../components/vault/VaultEmptyState.jsx";
 import VaultPagination from "../components/vault/VaultPagination.jsx";
 import VaultToolbar from "../components/vault/VaultToolbar.jsx";
@@ -95,7 +95,7 @@ const Vault = () => {
             ) : (
               <div className="grid grid-cols-12 gap-4">
                 {paginatedItems.map((item) => (
-                  <VaultItemGrid key={item.id} item={item} />
+                  <VaultItemList key={item.id} item={item} />
                 ))}
               </div>
             )}
