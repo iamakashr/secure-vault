@@ -1,19 +1,39 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Search, Plus, Bell, Moon } from "lucide-react";
+import NotificationDropdown from "../../../features/dashboard/components/notifications/NotificationDropdown";
 
 export default function DashboardNavbar({
   onSearchChange,
   onNewItem,
-  onNotificationsClick,
   onThemeToggle,
 }) {
   const [search, setSearch] = useState("");
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+
+  const notificationRef = useRef(null);
 
   function handleSearchChange(event) {
     const value = event.target.value;
     setSearch(value);
     onSearchChange?.(value);
   }
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setIsNotificationsOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-20 flex h-18 items-center gap-4 border-b border-border bg-bg px-3 pl-8 ">
@@ -54,19 +74,21 @@ export default function DashboardNavbar({
         </button>
 
         {/* Notifications */}
-        <button
-          type="button"
-          onClick={onNotificationsClick}
-          aria-label="Notifications"
-          className="relative flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl border border-border bg-bg-tertiary text-text-dim transition hover:border-accent/40 hover:bg-surface hover:text-text">
-          <Bell size={17} strokeWidth={1.7} aria-hidden="true" />
+        <div ref={notificationRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setIsNotificationsOpen((prev) => !prev)}
+            aria-label="Notifications"
+            className="relative flex h-10.5 w-10.5 shrink-0 items-center justify-center rounded-xl border border-border bg-bg-tertiary text-text-dim transition hover:border-accent/40 hover:bg-surface hover:text-text">
+            <Bell size={17} strokeWidth={1.7} aria-hidden="true" />
 
-          {/* Unread notification indicator */}
-          <span
-            className="absolute right-3.5 top-2.75 h-1 w-1 rounded-full bg-[#ef4444] ring-2 ring-panel"
-            aria-hidden="true"
-          />
-        </button>
+            <span
+              className="absolute right-3.5 top-2.75 h-1 w-1 rounded-full bg-[#ef4444] ring-2 ring-panel"
+              aria-hidden="true"
+            />
+          </button>
+          {isNotificationsOpen && <NotificationDropdown />}
+        </div>
 
         {/* Dark mode */}
         <button
