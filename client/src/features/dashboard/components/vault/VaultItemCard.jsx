@@ -7,13 +7,13 @@ import {
   AlertTriangle,
   ShieldCheck,
   Star,
-  MoreHorizontal,
   Copy,
 } from "lucide-react";
 
 import Avatar from "../../../../components/ui/Avatar";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 import Button from "../../../../components/ui/Button";
+import VaultItemMenu from "./VaultItemMenu";
 
 const itemTypeConfig = {
   login: {
@@ -44,11 +44,18 @@ const strengthConfig = {
   strong: { label: "Strong", variant: "success", icon: ShieldCheck },
 };
 
-const VaultItemCard = ({ item }) => {
+const VaultItemCard = ({
+  item,
+  openMenuId,
+  setOpenMenuId,
+  onEdit,
+  onToggleFavorite,
+  onDelete,
+}) => {
   const typeConfig = itemTypeConfig[item.type];
   const TypeIcon = typeConfig.icon;
-
   const strength = strengthConfig[item.strength];
+
   return (
     <div className="col-span-3 flex flex-col gap-2.5 rounded-xl border border-border bg-bg-tertiary p-4 hover:border-accent transition-colors">
       <div className="flex items-center gap-3">
@@ -74,11 +81,14 @@ const VaultItemCard = ({ item }) => {
             {typeConfig.getSubtitle(item)}
           </p>
         </div>
-        <button
-          type="button"
-          className="shrink-0 self-start rounded-lg p-2 text-text-dim hover:bg-bg-secondary hover:text-text">
-          <MoreHorizontal size={15} />
-        </button>
+        <VaultItemMenu
+          item={item}
+          openMenuId={openMenuId}
+          setOpenMenuId={setOpenMenuId}
+          onEdit={onEdit}
+          onToggleFavorite={onToggleFavorite}
+          onDelete={onDelete}
+        />
       </div>
       <div className="flex items-center gap-2">
         <StatusBadge icon={TypeIcon} size="sm" variant="default">

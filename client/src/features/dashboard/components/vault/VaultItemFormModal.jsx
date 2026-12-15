@@ -45,9 +45,55 @@ const fieldComponents = {
   identity: IdentityFields,
 };
 
-const VaultItemFormModal = ({ isOpen, onClose }) => {
+const VaultItemFormModal = ({
+  isOpen,
+  onClose,
+  initialItem = null,
+  onSave,
+}) => {
   const [selectedType, setSelectedType] = useState("login");
   const [formData, setFormData] = useState(initialFormData);
+
+  const isEditMode = Boolean(initialItem);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    if (initialItem) {
+      setSelectedType(initialItem.type);
+      setFormData({
+        ...initialFormData,
+        loginName: initialItem.title || "",
+        website: initialItem.subtitle || "",
+        username: initialItem.username || "",
+        password: initialItem.password || "",
+
+        cardName: initialItem.title || "",
+        cardholder: initialItem.cardholder || "",
+        cardNumber:
+          initialItem.cardNumber ||
+          (initialItem.last4 ? `•••• •••• •••• ${initialItem.last4}` : ""),
+        expiryDate:
+          initialItem.expiryMonth && initialItem.expiryYear
+            ? `${initialItem.expiryMonth}/${initialItem.expiryYear.slice(-2)}`
+            : "",
+        cvv: initialItem.cvv || "",
+
+        noteTitle: initialItem.title || "",
+        noteContent: initialItem.preview || "",
+
+        identityName: initialItem.title || "",
+        fullName: initialItem.fullName || "",
+        identityEmail: initialItem.email || "",
+        phone: initialItem.phone || "",
+        dateOfBirth: initialItem.dateOfBirth || "",
+        address: initialItem.address || "",
+      });
+    } else {
+      setSelectedType("login");
+      setFormData(initialFormData);
+    }
+  }, [isOpen, initialItem]);
 
   // Lock background scrolling
   useEffect(() => {
@@ -71,7 +117,42 @@ const VaultItemFormModal = ({ isOpen, onClose }) => {
     }));
   }
 
-  function handleClose() {
+  function handleSubmit() {
+    const updatedFields = {
+      type: selectedType,
+      updatedAt: "Just now",
+      ...(selectedType === "login" && {
+        title: formData.loginName,
+        subtitle: formData.website,
+        username: formData.username,
+        password: formData.password,
+      }),
+      ...(selectedType === "card" && {
+        title: formData.cardName,
+        cardholder: formData.cardholder,
+        last4: formData.cardNumber.slice(-4),
+        expiryMonth: formData.expiryDate.split("/")[0] || "",
+        expiryYear: formData.expiryDate.split("/")[1]
+          ? `20${formData.expiryDate.split("/")[1]}`
+          : "",
+      }),
+      ...(selectedType === "note" && {
+        title: formData.noteTitle,
+        subtitle: "Secure note",
+        preview: formData.noteContent,
+      }),
+      ...(selectedType === "identity" && {
+        title: formData.identityName,
+        subtitle: "Personal identity",
+        fullName: formData.fullName,
+        email: formData.identityEmail,
+        phone: formData.phone,
+        dateOfBirth: formData.dateOfBirth,
+        address: formData.address,
+      }),
+    };
+
+    onSave?.(updatedFields);
     onClose();
   }
 
@@ -80,11 +161,17 @@ const VaultItemFormModal = ({ isOpen, onClose }) => {
   const SelectedFields = fieldComponents[selectedType];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4">
       {/* Modal */}
-      <div className="flex max-h-[90vh] w-full max-w-115 flex-col overflow-hidden rounded-[20px] border border-border-intense bg-bg-tertiary p-6 shadow-2xl">
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[90vh] w-full max-w-115 flex-col overflow-hidden rounded-[20px] border border-border-intense bg-bg-tertiary p-6 shadow-2xl">
         {/* Heading */}
-        <h2 className="shrink-0 text-xl font-bold">New item</h2>
+        <h2 className="shrink-0 text-xl font-bold text-text">
+          {isEditMode ? "Edit item" : "New item"}
+        </h2>
 
         {/* Item type selector */}
         <div className="mt-5 grid shrink-0 grid-cols-4 gap-1 rounded-xl border border-border bg-bg p-1">
@@ -96,12 +183,13 @@ const VaultItemFormModal = ({ isOpen, onClose }) => {
               <button
                 key={item.value}
                 type="button"
+                disabled={isEditMode}
                 onClick={() => setSelectedType(item.value)}
                 className={`flex items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-sm font-semibold transition ${
                   isActive
                     ? "border-border-intense bg-surface-raised text-text shadow-sm"
                     : "border-transparent text-text-dim hover:bg-surface hover:text-text"
-                }`}>
+                } ${isEditMode && !isActive ? "cursor-not-allowed opacity-50" : ""}`}>
                 <Icon size={15} />
                 <span>{item.label}</span>
               </button>
@@ -116,12 +204,12 @@ const VaultItemFormModal = ({ isOpen, onClose }) => {
 
         {/* Footer */}
         <div className="mt-6 flex shrink-0 justify-end gap-3 border-t border-border pt-5">
-          <Button variant="outline" size="md" onClick={handleClose}>
+          <Button variant="outline" size="md" onClick={onClose}>
             Cancel
           </Button>
 
-          <Button variant="primary" size="md">
-            Save item
+          <Button variant="primary" size="md" onClick={handleSubmit}>
+            {isEditMode ? "Save changes" : "Save item"}
           </Button>
         </div>
       </div>

@@ -5,6 +5,8 @@ import VaultItemList from "../components/vault/VaultItemList.jsx";
 import VaultEmptyState from "../components/vault/VaultEmptyState.jsx";
 import VaultPagination from "../components/vault/VaultPagination.jsx";
 import VaultToolbar from "../components/vault/VaultToolbar.jsx";
+import DeleteVaultItemDialog from "../components/vault/DeleteVaultItemDialog.jsx";
+import VaultItemFormModal from "../components/vault/VaultItemFormModal.jsx";
 
 const categoryTypes = {
   All: "all",
@@ -15,15 +17,51 @@ const categoryTypes = {
 };
 
 const Vault = () => {
+  const [vaultItems, setVaultItems] = useState(vaultData);
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [viewMode, setViewMode] = useState("grid");
   const [currentPage, setCurrentPage] = useState(1);
   const [sortBy, setSortBy] = useState("name-asc");
 
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const [itemToEdit, setItemToEdit] = useState(null);
+  const [itemToDelete, setItemToDelete] = useState(null);
+
+  const handleSaveEdit = (updatedFields) => {
+    setVaultItems((currentItems) =>
+      currentItems.map((vaultItem) =>
+        vaultItem.id === itemToEdit.id
+          ? { ...vaultItem, ...updatedFields }
+          : vaultItem,
+      ),
+    );
+    setItemToEdit(null);
+  };
+
+  const handleToggleFavorite = (clickedItem) => {
+    setVaultItems((currentItems) =>
+      currentItems.map((vaultItem) =>
+        vaultItem.id === clickedItem.id
+          ? { ...vaultItem, favorite: !vaultItem.favorite }
+          : vaultItem,
+      ),
+    );
+  };
+
+  const handleConfirmDelete = () => {
+    setVaultItems((currentItems) =>
+      currentItems.filter((vaultItem) => vaultItem.id !== itemToDelete.id),
+    );
+    setItemToDelete(null);
+  };
+
   const filteredItems =
     activeCategory === "All"
-      ? vaultData
-      : vaultData.filter((item) => item.type === categoryTypes[activeCategory]);
+      ? vaultItems
+      : vaultItems.filter(
+          (item) => item.type === categoryTypes[activeCategory],
+        );
 
   // Sorting
   const sortedItems = [...filteredItems].sort((a, b) => {
@@ -44,11 +82,8 @@ const Vault = () => {
 
   // Pagination
   const itemsPerPage = viewMode === "grid" ? 8 : 5;
-
   const totalPages = Math.ceil(sortedItems.length / itemsPerPage);
-
   const startIndex = (currentPage - 1) * itemsPerPage;
-
   const paginatedItems = sortedItems.slice(
     startIndex,
     startIndex + itemsPerPage,
@@ -89,13 +124,29 @@ const Vault = () => {
             {viewMode === "grid" ? (
               <div className="grid grid-cols-12 gap-4">
                 {paginatedItems.map((item) => (
-                  <VaultItemCard key={item.id} item={item} />
+                  <VaultItemCard
+                    key={item.id}
+                    item={item}
+                    openMenuId={openMenuId}
+                    setOpenMenuId={setOpenMenuId}
+                    onEdit={setItemToEdit}
+                    onToggleFavorite={handleToggleFavorite}
+                    onDelete={setItemToDelete}
+                  />
                 ))}
               </div>
             ) : (
               <div className="grid grid-cols-12 gap-4">
                 {paginatedItems.map((item) => (
-                  <VaultItemList key={item.id} item={item} />
+                  <VaultItemList
+                    key={item.id}
+                    item={item}
+                    openMenuId={openMenuId}
+                    setOpenMenuId={setOpenMenuId}
+                    onEdit={setItemToEdit}
+                    onToggleFavorite={handleToggleFavorite}
+                    onDelete={setItemToDelete}
+                  />
                 ))}
               </div>
             )}
@@ -111,6 +162,19 @@ const Vault = () => {
           </div>
         )}
       </div>
+
+      <VaultItemFormModal
+        isOpen={Boolean(itemToEdit)}
+        initialItem={itemToEdit}
+        onClose={() => setItemToEdit(null)}
+        onSave={handleSaveEdit}
+      />
+
+      <DeleteVaultItemDialog
+        item={itemToDelete}
+        onClose={() => setItemToDelete(null)}
+        onConfirm={handleConfirmDelete}
+      />
     </>
   );
 };

@@ -7,13 +7,13 @@ import {
   AlertTriangle,
   ShieldCheck,
   Star,
-  MoreHorizontal,
   Copy,
 } from "lucide-react";
 
 import Avatar from "../../../../components/ui/Avatar";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 import Button from "../../../../components/ui/Button";
+import VaultItemMenu from "./VaultItemMenu";
 
 const itemTypeConfig = {
   login: {
@@ -44,7 +44,14 @@ const strengthConfig = {
   strong: { label: "Strong", variant: "success", icon: ShieldCheck },
 };
 
-const VaultItemList = ({ item }) => {
+const VaultItemList = ({
+  item,
+  openMenuId,
+  setOpenMenuId,
+  onEdit,
+  onToggleFavorite,
+  onDelete,
+}) => {
   const typeConfig = itemTypeConfig[item.type];
   const TypeIcon = typeConfig.icon;
   const strength = strengthConfig[item.strength];
@@ -102,11 +109,14 @@ const VaultItemList = ({ item }) => {
           Copy
         </Button>
 
-        <button
-          type="button"
-          className="rounded-lg p-2 text-text-dim hover:bg-bg-secondary hover:text-text">
-          <MoreHorizontal size={15} />
-        </button>
+        <VaultItemMenu
+          item={item}
+          openMenuId={openMenuId}
+          setOpenMenuId={setOpenMenuId}
+          onEdit={onEdit}
+          onToggleFavorite={onToggleFavorite}
+          onDelete={onDelete}
+        />
       </div>
     </div>
   );
