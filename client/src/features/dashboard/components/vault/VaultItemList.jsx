@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Lock,
   CreditCard,
@@ -8,6 +9,7 @@ import {
   ShieldCheck,
   Star,
   Copy,
+  Check,
 } from "lucide-react";
 
 import Avatar from "../../../../components/ui/Avatar";
@@ -20,21 +22,25 @@ const itemTypeConfig = {
     label: "Login",
     icon: Lock,
     getSubtitle: (item) => item.username,
+    getCopyValue: (item) => item.password || item.username,
   },
   card: {
     label: "Card",
     icon: CreditCard,
     getSubtitle: (item) => `•••• •••• •••• ${item.last4}`,
+    getCopyValue: (item) => item.cardNumber || item.last4,
   },
   note: {
     label: "Note",
     icon: FileText,
     getSubtitle: (item) => item.subtitle,
+    getCopyValue: (item) => item.preview,
   },
   identity: {
     label: "Identity",
     icon: ContactRound,
     getSubtitle: (item) => item.fullName,
+    getCopyValue: (item) => item.email || item.fullName,
   },
 };
 
@@ -48,16 +54,31 @@ const VaultItemList = ({
   item,
   openMenuId,
   setOpenMenuId,
+  onSelect,
   onEdit,
   onToggleFavorite,
   onDelete,
 }) => {
+  const [copied, setCopied] = useState(false);
+
   const typeConfig = itemTypeConfig[item.type];
   const TypeIcon = typeConfig.icon;
   const strength = strengthConfig[item.strength];
 
+  const handleCopy = async (e) => {
+    e.stopPropagation();
+    const valueToCopy = typeConfig.getCopyValue(item);
+    if (!valueToCopy) return;
+
+    await navigator.clipboard.writeText(valueToCopy);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="col-span-12 flex items-center justify-between gap-4 rounded-xl border border-border bg-bg-tertiary p-2.5 transition-colors hover:border-accent">
+    <div
+      onClick={() => onSelect?.(item)}
+      className="col-span-12 flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-bg-tertiary p-2.5 transition-colors hover:border-accent">
       <div className="flex w-1/3 min-w-0 items-center gap-3">
         <div className="shrink-0">
           {item.type === "login" ? (
@@ -104,9 +125,18 @@ const VaultItemList = ({
           Updated {item.updatedAt}
         </p>
 
-        <Button variant="outline" size="sm">
-          <Copy size={13} />
-          Copy
+        <Button variant="outline" size="sm" onClick={handleCopy}>
+          {copied ? (
+            <>
+              <Check size={13} className="text-success" />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy size={13} />
+              Copy
+            </>
+          )}
         </Button>
 
         <VaultItemMenu

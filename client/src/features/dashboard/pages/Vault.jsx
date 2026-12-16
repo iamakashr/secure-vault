@@ -7,6 +7,7 @@ import VaultPagination from "../components/vault/VaultPagination.jsx";
 import VaultToolbar from "../components/vault/VaultToolbar.jsx";
 import DeleteVaultItemDialog from "../components/vault/DeleteVaultItemDialog.jsx";
 import VaultItemFormModal from "../components/vault/VaultItemFormModal.jsx";
+import VaultItemDetailsDrawer from "../components/vault/VaultItemDetailsDrawer.jsx";
 
 const categoryTypes = {
   All: "all",
@@ -25,8 +26,12 @@ const Vault = () => {
   const [sortBy, setSortBy] = useState("name-asc");
 
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
   const [itemToEdit, setItemToEdit] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
+
+  const activeSelectedItem =
+    vaultItems.find((item) => item.id === selectedItem?.id) || null;
 
   const handleSaveEdit = (updatedFields) => {
     setVaultItems((currentItems) =>
@@ -129,6 +134,7 @@ const Vault = () => {
                     item={item}
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
+                    onSelect={setSelectedItem}
                     onEdit={setItemToEdit}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setItemToDelete}
@@ -143,6 +149,7 @@ const Vault = () => {
                     item={item}
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
+                    onSelect={setSelectedItem}
                     onEdit={setItemToEdit}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setItemToDelete}
@@ -162,6 +169,14 @@ const Vault = () => {
           </div>
         )}
       </div>
+
+      <VaultItemDetailsDrawer
+        item={activeSelectedItem}
+        onClose={() => setSelectedItem(null)}
+        onEdit={setItemToEdit}
+        onToggleFavorite={handleToggleFavorite}
+        onDelete={setItemToDelete}
+      />
 
       <VaultItemFormModal
         isOpen={Boolean(itemToEdit)}
