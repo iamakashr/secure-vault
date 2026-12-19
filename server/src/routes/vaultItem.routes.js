@@ -21,7 +21,7 @@ vaultItemRouter.post(
   validate(createVaultItemSchema),
   vaultItemController.createVaultItem,
 );
-/* 
+
 // GET ALL VAULT ITEMS
 vaultItemRouter.get("/", vaultItemController.getVaultItems);
 
@@ -35,14 +35,12 @@ vaultItemRouter.patch(
   vaultItemController.updateVaultItem,
 );
 
-// TOGGLE FAVORITE
-vaultItemRouter.patch(
-  "/:id/favorite",
-  validate(toggleFavoriteSchema),
-  vaultItemController.toggleFavorite,
-);
 
+// TOGGLE FAVORITE
+vaultItemRouter.patch("/:id/favorite", vaultItemController.toggleFavorite);
+    
+  
 // DELETE VAULT ITEM
 vaultItemRouter.delete("/:id", vaultItemController.deleteVaultItem);
- */
+
 export default vaultItemRouter;
