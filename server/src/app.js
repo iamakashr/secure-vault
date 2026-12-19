@@ -5,6 +5,7 @@ import config from "./config/config.js";
 import authRouter from "./routes/auth.route.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import cookieParser from "cookie-parser";
+import vaultItemRouter from "./routes/vaultItem.routes.js";
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use(
 );
 
 app.use("/api/auth", authRouter);
+app.use("/api/vault", vaultItemRouter);
 
 app.use(errorHandler);
 
