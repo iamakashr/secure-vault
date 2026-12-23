@@ -3,38 +3,46 @@ const inputClass =
 
 const labelClass = "mb-2 block text-sm font-semibold text-text-dim";
 
-const IdentityFields = ({ formData, onChange }) => {
+const IdentityFields = ({ register, errors }) => {
   return (
     <div className="space-y-4">
       <div>
         <label className={labelClass} htmlFor="identityName">
           Identity name
         </label>
+
         <input
           id="identityName"
-          name="identityName"
           type="text"
-          value={formData.identityName}
-          onChange={onChange}
           placeholder="e.g. Personal Identity"
           className={inputClass}
+          {...register("identityName")}
         />
+
+        {errors.identityName && (
+          <p className="mt-1 text-xs text-red-500">
+            {errors.identityName.message}
+          </p>
+        )}
       </div>
 
       <div>
         <label className={labelClass} htmlFor="fullName">
           Full name
         </label>
+
         <input
           id="fullName"
-          name="fullName"
           type="text"
           autoComplete="name"
-          value={formData.fullName}
-          onChange={onChange}
           placeholder="Enter full name"
           className={inputClass}
+          {...register("fullName")}
         />
+
+        {errors.fullName && (
+          <p className="mt-1 text-xs text-red-500">{errors.fullName.message}</p>
+        )}
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -42,32 +50,40 @@ const IdentityFields = ({ formData, onChange }) => {
           <label className={labelClass} htmlFor="identityEmail">
             Email
           </label>
+
           <input
             id="identityEmail"
-            name="identityEmail"
             type="email"
             autoComplete="email"
-            value={formData.identityEmail}
-            onChange={onChange}
             placeholder="Email address"
             className={inputClass}
+            {...register("identityEmail")}
           />
+
+          {errors.identityEmail && (
+            <p className="mt-1 text-xs text-red-500">
+              {errors.identityEmail.message}
+            </p>
+          )}
         </div>
 
         <div>
           <label className={labelClass} htmlFor="phone">
             Phone
           </label>
+
           <input
             id="phone"
-            name="phone"
             type="tel"
             autoComplete="tel"
-            value={formData.phone}
-            onChange={onChange}
             placeholder="Phone number"
             className={inputClass}
+            {...register("phone")}
           />
+
+          {errors.phone && (
+            <p className="mt-1 text-xs text-red-500">{errors.phone.message}</p>
+          )}
         </div>
       </div>
 
@@ -75,29 +91,37 @@ const IdentityFields = ({ formData, onChange }) => {
         <label className={labelClass} htmlFor="dateOfBirth">
           Date of birth
         </label>
+
         <input
           id="dateOfBirth"
-          name="dateOfBirth"
           type="date"
-          value={formData.dateOfBirth}
-          onChange={onChange}
           className={inputClass}
+          {...register("dateOfBirth")}
         />
+
+        {errors.dateOfBirth && (
+          <p className="mt-1 text-xs text-red-500">
+            {errors.dateOfBirth.message}
+          </p>
+        )}
       </div>
 
       <div>
         <label className={labelClass} htmlFor="address">
           Address
         </label>
+
         <textarea
           id="address"
-          name="address"
           rows={3}
-          value={formData.address}
-          onChange={onChange}
           placeholder="Enter address"
           className="w-full resize-y rounded-xl border border-border bg-bg px-4 py-3 text-sm text-text outline-none transition placeholder:text-text-dim focus:border-accent focus:ring-2 focus:ring-accent/10"
+          {...register("address")}
         />
+
+        {errors.address && (
+          <p className="mt-1 text-xs text-red-500">{errors.address.message}</p>
+        )}
       </div>
     </div>
   );

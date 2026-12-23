@@ -1,5 +1,10 @@
 import { useState, useEffect } from "react";
 import { Lock, CreditCard, FileText, ContactRound } from "lucide-react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { vaultItemSchema } from "../../schemas/vaultItem.schema";
+import useCreateVaultItem from "../../hooks/useCreateVaultItem";
 
 import Button from "../../../../components/ui/Button";
 
@@ -15,29 +20,6 @@ const itemTypes = [
   { label: "Identity", value: "identity", icon: ContactRound },
 ];
 
-const initialFormData = {
-  loginName: "",
-  website: "",
-  username: "",
-  password: "",
-
-  cardName: "",
-  cardholder: "",
-  cardNumber: "",
-  expiryDate: "",
-  cvv: "",
-
-  noteTitle: "",
-  noteContent: "",
-
-  identityName: "",
-  fullName: "",
-  identityEmail: "",
-  phone: "",
-  dateOfBirth: "",
-  address: "",
-};
-
 const fieldComponents = {
   login: LoginFields,
   card: CardFields,
@@ -50,29 +32,63 @@ const VaultItemFormModal = ({
   onClose,
   initialItem = null,
   onSave,
+  onSaveSuccess,
 }) => {
   const [selectedType, setSelectedType] = useState("login");
-  const [formData, setFormData] = useState(initialFormData);
+
+  const { createItem, error: apiError } = useCreateVaultItem();
 
   const isEditMode = Boolean(initialItem);
 
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(vaultItemSchema),
+    defaultValues: {
+      type: "login",
+      loginName: "",
+      website: "",
+      username: "",
+      password: "",
+      cardName: "",
+      cardholder: "",
+      cardNumber: "",
+      expiryDate: "",
+      cvv: "",
+      noteTitle: "",
+      noteContent: "",
+      identityName: "",
+      fullName: "",
+      identityEmail: "",
+      phone: "",
+      dateOfBirth: "",
+      address: "",
+    },
+  });
+
+  // Populate form when editing or reset when creating
   useEffect(() => {
     if (!isOpen) return;
 
     if (initialItem) {
       setSelectedType(initialItem.type);
-      setFormData({
-        ...initialFormData,
+
+      reset({
+        type: initialItem.type,
+
         loginName: initialItem.title || "",
-        website: initialItem.subtitle || "",
+        website: initialItem.website || "",
         username: initialItem.username || "",
         password: initialItem.password || "",
 
         cardName: initialItem.title || "",
         cardholder: initialItem.cardholder || "",
-        cardNumber:
-          initialItem.cardNumber ||
-          (initialItem.last4 ? `•••• •••• •••• ${initialItem.last4}` : ""),
+        cardNumber: initialItem.cardNumber || "",
         expiryDate:
           initialItem.expiryMonth && initialItem.expiryYear
             ? `${initialItem.expiryMonth}/${initialItem.expiryYear.slice(-2)}`
@@ -80,7 +96,7 @@ const VaultItemFormModal = ({
         cvv: initialItem.cvv || "",
 
         noteTitle: initialItem.title || "",
-        noteContent: initialItem.preview || "",
+        noteContent: initialItem.content || "",
 
         identityName: initialItem.title || "",
         fullName: initialItem.fullName || "",
@@ -91,16 +107,15 @@ const VaultItemFormModal = ({
       });
     } else {
       setSelectedType("login");
-      setFormData(initialFormData);
+      reset();
     }
-  }, [isOpen, initialItem]);
+  }, [isOpen, initialItem, reset]);
 
   // Lock background scrolling
   useEffect(() => {
     if (!isOpen) return;
 
     const previousOverflow = document.body.style.overflow;
-
     document.body.style.overflow = "hidden";
 
     return () => {
@@ -108,53 +123,88 @@ const VaultItemFormModal = ({
     };
   }, [isOpen]);
 
-  function handleFieldChange(event) {
-    const { name, value } = event.target;
+  // Convert frontend form data into backend payload
+  const getPayload = (data) => {
+    switch (data.type) {
+      case "login":
+        return {
+          type: "login",
+          title: data.loginName,
+          website: data.website,
+          username: data.username,
+          password: data.password,
+        };
 
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  }
+      case "card": {
+        const [expiryMonth, expiryYear] = data.expiryDate.split("/");
 
-  function handleSubmit() {
-    const updatedFields = {
-      type: selectedType,
-      updatedAt: "Just now",
-      ...(selectedType === "login" && {
-        title: formData.loginName,
-        subtitle: formData.website,
-        username: formData.username,
-        password: formData.password,
-      }),
-      ...(selectedType === "card" && {
-        title: formData.cardName,
-        cardholder: formData.cardholder,
-        last4: formData.cardNumber.slice(-4),
-        expiryMonth: formData.expiryDate.split("/")[0] || "",
-        expiryYear: formData.expiryDate.split("/")[1]
-          ? `20${formData.expiryDate.split("/")[1]}`
-          : "",
-      }),
-      ...(selectedType === "note" && {
-        title: formData.noteTitle,
-        subtitle: "Secure note",
-        preview: formData.noteContent,
-      }),
-      ...(selectedType === "identity" && {
-        title: formData.identityName,
-        subtitle: "Personal identity",
-        fullName: formData.fullName,
-        email: formData.identityEmail,
-        phone: formData.phone,
-        dateOfBirth: formData.dateOfBirth,
-        address: formData.address,
-      }),
-    };
+        return {
+          type: "card",
+          title: data.cardName,
+          cardholder: data.cardholder,
+          cardNumber: data.cardNumber,
+          expiryMonth,
+          expiryYear: `20${expiryYear}`,
+          cvv: data.cvv,
+        };
+      }
 
-    onSave?.(updatedFields);
-    onClose();
-  }
+      case "note":
+        return {
+          type: "note",
+          title: data.noteTitle,
+          content: data.noteContent,
+        };
+
+      case "identity":
+        return {
+          type: "identity",
+          title: data.identityName,
+          fullName: data.fullName,
+          email: data.identityEmail,
+          phone: data.phone,
+          dateOfBirth: data.dateOfBirth,
+          address: data.address,
+        };
+
+      default:
+        throw new Error("Invalid vault item type");
+    }
+  };
+
+  // Handle form submission
+  /* const onSubmit = async (data) => {
+    try {
+      if (isEditMode) {
+        await onSave?.(data);
+      } else {
+        const payload = getPayload(data);
+        await createItem(payload);
+      }
+
+      reset();
+      onClose();
+    } catch (error) {
+      // API error is stored by useCreateVaultItem
+      console.error("Vault item save failed:", error);
+    }
+  }; */
+  const onSubmit = async (data) => {
+    try {
+      if (isEditMode) {
+        await onSave?.(data);
+      } else {
+        const payload = getPayload(data);
+        await createItem(payload);
+      }
+
+      reset();
+      onClose();
+      onSaveSuccess?.();
+    } catch (error) {
+      console.error("Vault item save failed:", error);
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -164,7 +214,6 @@ const VaultItemFormModal = ({
     <div
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4">
-      {/* Modal */}
       <div
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[90vh] w-full max-w-115 flex-col overflow-hidden rounded-[20px] border border-border-intense bg-bg-tertiary p-6 shadow-2xl">
@@ -183,8 +232,13 @@ const VaultItemFormModal = ({
               <button
                 key={item.value}
                 type="button"
-                disabled={isEditMode}
-                onClick={() => setSelectedType(item.value)}
+                disabled={isEditMode || isSubmitting}
+                onClick={() => {
+                  setSelectedType(item.value);
+                  setValue("type", item.value, {
+                    shouldValidate: true,
+                  });
+                }}
                 className={`flex items-center justify-center gap-2 rounded-lg border px-2 py-2.5 text-sm font-semibold transition ${
                   isActive
                     ? "border-border-intense bg-surface-raised text-text shadow-sm"
@@ -199,17 +253,37 @@ const VaultItemFormModal = ({
 
         {/* Selected fields */}
         <div className="mt-5 min-h-0 flex-1 overflow-y-auto pr-0.5">
-          <SelectedFields formData={formData} onChange={handleFieldChange} />
+          <SelectedFields
+            register={register}
+            setValue={setValue}
+            watch={watch}
+            errors={errors}
+          />
         </div>
+
+        {/* API error */}
+        {apiError && <p className="mt-3 text-sm text-red-500">{apiError}</p>}
 
         {/* Footer */}
         <div className="mt-6 flex shrink-0 justify-end gap-3 border-t border-border pt-5">
-          <Button variant="outline" size="md" onClick={onClose}>
+          <Button
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={isSubmitting}>
             Cancel
           </Button>
 
-          <Button variant="primary" size="md" onClick={handleSubmit}>
-            {isEditMode ? "Save changes" : "Save item"}
+          <Button
+            variant="primary"
+            size="md"
+            onClick={handleSubmit(onSubmit)}
+            disabled={isSubmitting}>
+            {isSubmitting
+              ? "Saving..."
+              : isEditMode
+                ? "Save changes"
+                : "Save item"}
           </Button>
         </div>
       </div>

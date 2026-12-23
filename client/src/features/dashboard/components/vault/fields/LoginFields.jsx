@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Eye, EyeOff, RefreshCw } from "lucide-react";
-import PasswordStrength from "../../../../../components/ui/PasswordStrength.jsx";
 
 const inputClass =
   "h-11 w-full rounded-xl border border-border bg-bg px-4 text-sm text-text outline-none transition placeholder:text-text-dim focus:border-accent focus:ring-2 focus:ring-accent/10";
@@ -19,18 +18,14 @@ function generatePassword() {
     .join("");
 }
 
-const LoginFields = ({ formData, onChange }) => {
+const LoginFields = ({ register, setValue, errors }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   function handleGeneratePassword() {
-    const event = {
-      target: {
-        name: "password",
-        value: generatePassword(),
-      },
-    };
-
-    onChange(event);
+    setValue("password", generatePassword(), {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
   }
 
   return (
@@ -43,13 +38,17 @@ const LoginFields = ({ formData, onChange }) => {
 
         <input
           id="loginName"
-          name="loginName"
           type="text"
-          value={formData.loginName}
-          onChange={onChange}
           placeholder="e.g. Notion"
           className={inputClass}
+          {...register("loginName")}
         />
+
+        {errors.loginName && (
+          <p className="mt-1 text-xs text-red-500">
+            {errors.loginName.message}
+          </p>
+        )}
       </div>
 
       {/* Website */}
@@ -60,13 +59,15 @@ const LoginFields = ({ formData, onChange }) => {
 
         <input
           id="website"
-          name="website"
           type="url"
-          value={formData.website}
-          onChange={onChange}
           placeholder="example.com"
           className={inputClass}
+          {...register("website")}
         />
+
+        {errors.website && (
+          <p className="mt-1 text-xs text-red-500">{errors.website.message}</p>
+        )}
       </div>
 
       {/* Username */}
@@ -77,13 +78,15 @@ const LoginFields = ({ formData, onChange }) => {
 
         <input
           id="username"
-          name="username"
           type="text"
           autoComplete="username"
-          value={formData.username}
-          onChange={onChange}
           className={inputClass}
+          {...register("username")}
         />
+
+        {errors.username && (
+          <p className="mt-1 text-xs text-red-500">{errors.username.message}</p>
+        )}
       </div>
 
       {/* Password */}
@@ -95,16 +98,13 @@ const LoginFields = ({ formData, onChange }) => {
         <div className="flex gap-2">
           <input
             id="password"
-            name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="new-password"
-            value={formData.password}
-            onChange={onChange}
             placeholder="Enter or generate a password"
             className={`${inputClass} min-w-0 flex-1 font-mono`}
+            {...register("password")}
           />
 
-          {/* Show / Hide password */}
           <button
             type="button"
             onClick={() => setShowPassword((prev) => !prev)}
@@ -113,7 +113,6 @@ const LoginFields = ({ formData, onChange }) => {
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
 
-          {/* Generate password */}
           <button
             type="button"
             onClick={handleGeneratePassword}
@@ -123,7 +122,9 @@ const LoginFields = ({ formData, onChange }) => {
           </button>
         </div>
 
-        
+        {errors.password && (
+          <p className="mt-1 text-xs text-red-500">{errors.password.message}</p>
+        )}
       </div>
     </div>
   );

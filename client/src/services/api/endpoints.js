@@ -13,4 +13,16 @@ export const API_ENDPOINT = {
     PASSWORD_CHANGED: "auth/password-changed",
     ME: "auth/me",
   },
+
+  VAULT: {
+    BASE: "vault",
+    CREATE: "vault",
+    GET_ALL: "vault",
+    GET_BY_ID: (id) => `vault/${id}`,
+    UPDATE: (id) => `vault/${id}`,
+    TOGGLE_FAVORITE: (id) => `vault/${id}/favorite`,
+    DELETE: (id) => `vault/${id}`,
+  },
 };
+
+

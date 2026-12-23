@@ -3,9 +3,11 @@ import { Outlet } from "react-router-dom";
 import DashboardSidebar from "../features/dashboard/components/DashboardSidebar.jsx";
 import DashboardNavbar from "../features/dashboard/components/DashboardNavbar.jsx";
 import VaultItemFormModal from "../features/dashboard/components/vault/VaultItemFormModal.jsx";
+import Toast from "../components/ui/Toast";
 
 export default function DashboardLayout() {
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
+  const [toastMessage, setToastMessage] = useState("");
   return (
     <div className="min-h-screen bg-bg text-text">
       {/* Fixed sidebar on desktop */}
@@ -26,7 +28,15 @@ export default function DashboardLayout() {
       <VaultItemFormModal
         isOpen={isItemModalOpen}
         onClose={() => setIsItemModalOpen(false)}
+        onSaveSuccess={() => {
+          setToastMessage("Vault item created successfully.");
+
+          setTimeout(() => {
+            setToastMessage("");
+          }, 3000);
+        }}
       />
+      {toastMessage && <Toast message={toastMessage} />}
     </div>
   );
 }
