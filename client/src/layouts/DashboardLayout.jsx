@@ -8,6 +8,7 @@ import Toast from "../components/ui/Toast";
 export default function DashboardLayout() {
   const [isItemModalOpen, setIsItemModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
+  const [vaultRefreshKey, setVaultRefreshKey] = useState(0);
   return (
     <div className="min-h-screen bg-bg text-text">
       {/* Fixed sidebar on desktop */}
@@ -22,15 +23,15 @@ export default function DashboardLayout() {
 
         {/* Dashboard pages */}
         <main className="mx-auto w-full max-w-[1600px] p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Outlet context={{ vaultRefreshKey }} />
         </main>
       </div>
       <VaultItemFormModal
         isOpen={isItemModalOpen}
         onClose={() => setIsItemModalOpen(false)}
         onSaveSuccess={() => {
+          setVaultRefreshKey((prev) => prev + 1);
           setToastMessage("Vault item created successfully.");
-
           setTimeout(() => {
             setToastMessage("");
           }, 3000);

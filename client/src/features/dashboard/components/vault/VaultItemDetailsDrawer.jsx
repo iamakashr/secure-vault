@@ -17,6 +17,7 @@ import {
 import Avatar from "../../../../components/ui/Avatar";
 import StatusBadge from "../../../../components/ui/StatusBadge";
 import Button from "../../../../components/ui/Button";
+import useVaultItemDetails from "../../hooks/useVaultItemDetails";
 
 const typeIcons = {
   login: Lock,
@@ -25,15 +26,17 @@ const typeIcons = {
   identity: ContactRound,
 };
 
-const DetailField = ({ label, value, isSecret = false }) => {
+const DetailField = ({ label, value, isSecret = false, multiline = false }) => {
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const displayValue = value || "—";
+  const formattedValue =
+    typeof value === "string" ? value.replace(/\\n/g, "\n") : value;
+  const displayValue = formattedValue || "—";
 
   const handleCopy = async () => {
-    if (!value) return;
-    await navigator.clipboard.writeText(value);
+    if (!formattedValue) return;
+    await navigator.clipboard.writeText(formattedValue);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -41,8 +44,14 @@ const DetailField = ({ label, value, isSecret = false }) => {
   return (
     <div className="rounded-xl border border-border bg-bg p-3.5">
       <p className="text-xs font-medium text-text-dim">{label}</p>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="truncate font-mono text-sm text-text">
+      <div
+        className={`mt-1 flex justify-between gap-2 ${
+          multiline ? "items-start" : "items-center"
+        }`}>
+        <p
+          className={`font-mono text-sm text-text ${
+            multiline ? "whitespace-pre-wrap break-words" : "truncate"
+          }`}>
           {isSecret && !revealed ? "••••••••••••" : displayValue}
         </p>
 
@@ -78,6 +87,17 @@ const VaultItemDetailsDrawer = ({
   onToggleFavorite,
   onDelete,
 }) => {
+  const { fetchItemDetails, itemDetails, isLoading, error } =
+    useVaultItemDetails();
+
+  const itemId = item?._id || item?.id;
+
+  // Fetch full decrypted details whenever an item is opened
+  useEffect(() => {
+    if (!itemId) return;
+    fetchItemDetails(itemId);
+  }, [itemId]);
+
   useEffect(() => {
     if (!item) return;
     const previousOverflow = document.body.style.overflow;
@@ -89,13 +109,19 @@ const VaultItemDetailsDrawer = ({
 
   if (!item) return null;
 
-  const TypeIcon = typeIcons[item.type] || Lock;
+  // Merge grid summary item with full decrypted details from GET /api/vault/:id
+  const activeItem =
+    itemDetails && (itemDetails._id || itemDetails.id) === itemId
+      ? { ...item, ...itemDetails }
+      : item;
 
-  const resolvedPassword =
-    item.password || `${item.title.replace(/\s+/g, "")}@2026!`;
-  const resolvedCardNumber =
-    item.cardNumber || `4532 8910 3412 ${item.last4 || "0000"}`;
-  const resolvedCvv = item.cvv || "482";
+  const TypeIcon = typeIcons[activeItem.type] || Lock;
+
+  const formattedExpiry =
+    activeItem.expiry ||
+    (activeItem.expiryMonth && activeItem.expiryYear
+      ? `${activeItem.expiryMonth}/${String(activeItem.expiryYear).slice(-2)}`
+      : "");
 
   return (
     <div
@@ -107,8 +133,8 @@ const VaultItemDetailsDrawer = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-border pb-5">
           <div className="flex min-w-0 items-center gap-3">
-            {item.type === "login" ? (
-              <Avatar name={item.title} size="md" />
+            {activeItem.type === "login" ? (
+              <Avatar name={activeItem.title} size="md" />
             ) : (
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-bg-secondary text-accent">
                 <TypeIcon size={20} />
@@ -117,19 +143,23 @@ const VaultItemDetailsDrawer = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="truncate text-xl font-bold text-text">
-                  {item.title}
+                  {activeItem.title}
                 </h2>
                 <button
                   type="button"
-                  onClick={() => onToggleFavorite?.(item)}
+                  onClick={() => onToggleFavorite?.(activeItem)}
                   className="shrink-0 text-text-dim hover:text-warning">
                   <Star
                     size={16}
-                    className={item.favorite ? "fill-warning text-warning" : ""}
+                    className={
+                      activeItem.favorite ? "fill-warning text-warning" : ""
+                    }
                   />
                 </button>
               </div>
-              <p className="truncate text-xs text-text-dim">{item.subtitle}</p>
+              <p className="truncate text-xs text-text-dim">
+                {activeItem.subtitle || activeItem.url || activeItem.website}
+              </p>
             </div>
           </div>
 
@@ -143,56 +173,85 @@ const VaultItemDetailsDrawer = ({
 
         {/* Body */}
         <div
-          key={item.id}
+          key={itemId}
           className="mt-5 flex-1 space-y-3 overflow-y-auto pr-0.5">
           <div className="flex items-center gap-2 pb-1">
             <StatusBadge icon={TypeIcon} size="sm" variant="default">
-              {item.type.charAt(0).toUpperCase() + item.type.slice(1)}
+              {activeItem.type.charAt(0).toUpperCase() +
+                activeItem.type.slice(1)}
             </StatusBadge>
             <span className="text-xs text-text-faint">
-              Updated {item.updatedAt}
+              Updated {activeItem.updatedAt}
             </span>
+            {isLoading && (
+              <span className="ml-auto text-xs text-accent animate-pulse">
+                Loading...
+              </span>
+            )}
           </div>
 
-          {item.type === "login" && (
-            <>
-              <DetailField label="Website" value={item.subtitle} />
-              <DetailField label="Username / Email" value={item.username} />
-              <DetailField label="Password" value={resolvedPassword} isSecret />
-            </>
+          {error && (
+            <p className="rounded-lg bg-danger-soft p-3 text-xs text-danger">
+              {error}
+            </p>
           )}
 
-          {item.type === "card" && (
+          {activeItem.type === "login" && (
             <>
-              <DetailField label="Cardholder" value={item.cardholder} />
               <DetailField
-                label="Card Number"
-                value={resolvedCardNumber}
-                isSecret
-              />
-              <DetailField
-                label="Expiry"
+                label="Website"
                 value={
-                  item.expiryMonth && item.expiryYear
-                    ? `${item.expiryMonth}/${item.expiryYear.slice(-2)}`
-                    : ""
+                  activeItem.url || activeItem.website || activeItem.subtitle
                 }
               />
-              <DetailField label="CVV" value={resolvedCvv} isSecret />
+              <DetailField
+                label="Username / Email"
+                value={activeItem.username || activeItem.email}
+              />
+              <DetailField
+                label="Password"
+                value={activeItem.password}
+                isSecret
+              />
             </>
           )}
 
-          {item.type === "note" && (
-            <DetailField label="Secure Note" value={item.preview} />
+          {activeItem.type === "card" && (
+            <>
+              <DetailField
+                label="Cardholder"
+                value={activeItem.cardholder || activeItem.cardholderName}
+              />
+              <DetailField
+                label="Card Number"
+                value={activeItem.cardNumber}
+                isSecret
+              />
+              <DetailField label="Expiry" value={formattedExpiry} />
+              <DetailField label="CVV" value={activeItem.cvv} isSecret />
+            </>
           )}
 
-          {item.type === "identity" && (
+          {activeItem.type === "note" && (
+            <DetailField
+              label="Secure Note"
+              value={
+                activeItem.note || activeItem.content || activeItem.preview
+              }
+              multiline
+            />
+          )}
+
+          {activeItem.type === "identity" && (
             <>
-              <DetailField label="Full Name" value={item.fullName} />
-              <DetailField label="Email" value={item.email} />
-              <DetailField label="Phone" value={item.phone} />
-              <DetailField label="Date of Birth" value={item.dateOfBirth} />
-              <DetailField label="Address" value={item.address} />
+              <DetailField label="Full Name" value={activeItem.fullName} />
+              <DetailField label="Email" value={activeItem.email} />
+              <DetailField label="Phone" value={activeItem.phone} />
+              <DetailField
+                label="Date of Birth"
+                value={activeItem.dateOfBirth || activeItem.dob}
+              />
+              <DetailField label="Address" value={activeItem.address} />
             </>
           )}
         </div>
@@ -203,7 +262,7 @@ const VaultItemDetailsDrawer = ({
             type="button"
             onClick={() => {
               onClose();
-              onDelete?.(item);
+              onDelete?.(activeItem);
             }}
             className="flex items-center gap-2 rounded-lg border border-danger/40 bg-danger-soft px-4 py-2 text-sm font-medium text-danger hover:bg-danger/20">
             <Trash2 size={15} />
@@ -215,7 +274,7 @@ const VaultItemDetailsDrawer = ({
             size="md"
             onClick={() => {
               onClose();
-              onEdit?.(item);
+              onEdit?.(activeItem);
             }}>
             <Pencil size={15} />
             Edit item

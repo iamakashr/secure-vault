@@ -6,3 +6,15 @@ export const createVaultItem = async (itemData) => {
 
   return response.data;
 };
+
+export const getVaultItems = async () => {
+  const response = await apiClient.get(API_ENDPOINT.VAULT.GET_ALL);
+
+  return response.data;
+};
+
+
+export const getVaultItemById = async (itemId) => {
+  const response = await apiClient.get(API_ENDPOINT.VAULT.GET_BY_ID(itemId));
+  return response.data;
+};

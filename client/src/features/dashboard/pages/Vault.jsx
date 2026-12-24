@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { vaultData } from "../data/vaultData.js";
+import { useState, useEffect } from "react";
+import { useOutletContext } from "react-router-dom";
+import useGetVaultItems from "../hooks/useGetVaultItems.js";
 import VaultItemCard from "../components/vault/VaultItemCard.jsx";
 import VaultItemList from "../components/vault/VaultItemList.jsx";
 import VaultEmptyState from "../components/vault/VaultEmptyState.jsx";
@@ -18,7 +19,13 @@ const categoryTypes = {
 };
 
 const Vault = () => {
-  const [vaultItems, setVaultItems] = useState(vaultData);
+   const { vaultRefreshKey } = useOutletContext() || {};
+  const { vaultItems, setVaultItems, isLoading, error, fetchVaultItems } =
+    useGetVaultItems();
+
+  useEffect(() => {
+    fetchVaultItems();
+  }, [vaultRefreshKey]);
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [viewMode, setViewMode] = useState("grid");
@@ -31,12 +38,12 @@ const Vault = () => {
   const [itemToDelete, setItemToDelete] = useState(null);
 
   const activeSelectedItem =
-    vaultItems.find((item) => item.id === selectedItem?.id) || null;
+    vaultItems.find((item) => item._id === selectedItem?._id) || null;
 
   const handleSaveEdit = (updatedFields) => {
     setVaultItems((currentItems) =>
       currentItems.map((vaultItem) =>
-        vaultItem.id === itemToEdit.id
+        vaultItem._id === itemToEdit._id
           ? { ...vaultItem, ...updatedFields }
           : vaultItem,
       ),
@@ -47,7 +54,7 @@ const Vault = () => {
   const handleToggleFavorite = (clickedItem) => {
     setVaultItems((currentItems) =>
       currentItems.map((vaultItem) =>
-        vaultItem.id === clickedItem.id
+        vaultItem._id === clickedItem._id
           ? { ...vaultItem, favorite: !vaultItem.favorite }
           : vaultItem,
       ),
@@ -56,7 +63,7 @@ const Vault = () => {
 
   const handleConfirmDelete = () => {
     setVaultItems((currentItems) =>
-      currentItems.filter((vaultItem) => vaultItem.id !== itemToDelete.id),
+      currentItems.filter((vaultItem) => vaultItem._id !== itemToDelete._id),
     );
     setItemToDelete(null);
   };
@@ -94,6 +101,14 @@ const Vault = () => {
     startIndex + itemsPerPage,
   );
 
+  if (isLoading) {
+    return <p>Loading vault items...</p>;
+  }
+
+  if (error) {
+    return <p>{error}</p>;
+  }
+
   return (
     <>
       <div className="flex flex-col min-h-[calc(100vh-8rem)]">
@@ -130,7 +145,7 @@ const Vault = () => {
               <div className="grid grid-cols-12 gap-4">
                 {paginatedItems.map((item) => (
                   <VaultItemCard
-                    key={item.id}
+                    key={item._id}
                     item={item}
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
@@ -145,7 +160,7 @@ const Vault = () => {
               <div className="grid grid-cols-12 gap-4">
                 {paginatedItems.map((item) => (
                   <VaultItemList
-                    key={item.id}
+                    key={item._id}
                     item={item}
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
