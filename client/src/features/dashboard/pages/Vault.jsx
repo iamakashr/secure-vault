@@ -9,6 +9,8 @@ import VaultToolbar from "../components/vault/VaultToolbar.jsx";
 import DeleteVaultItemDialog from "../components/vault/DeleteVaultItemDialog.jsx";
 import VaultItemFormModal from "../components/vault/VaultItemFormModal.jsx";
 import VaultItemDetailsDrawer from "../components/vault/VaultItemDetailsDrawer.jsx";
+import Toast from "../../../components/ui/Toast.jsx";
+
 
 const categoryTypes = {
   All: "all",
@@ -19,7 +21,7 @@ const categoryTypes = {
 };
 
 const Vault = () => {
-   const { vaultRefreshKey } = useOutletContext() || {};
+  const { vaultRefreshKey } = useOutletContext() || {};
   const { vaultItems, setVaultItems, isLoading, error, fetchVaultItems } =
     useGetVaultItems();
 
@@ -30,26 +32,31 @@ const Vault = () => {
   const [activeCategory, setActiveCategory] = useState("All");
   const [viewMode, setViewMode] = useState("grid");
   const [currentPage, setCurrentPage] = useState(1);
-  const [sortBy, setSortBy] = useState("name-asc");
+  const [sortBy, setSortBy] = useState("updated");
 
   const [openMenuId, setOpenMenuId] = useState(null);
   const [selectedItem, setSelectedItem] = useState(null);
   const [itemToEdit, setItemToEdit] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
+  const [toastMessage, setToastMessage] = useState("");
+
 
   const activeSelectedItem =
     vaultItems.find((item) => item._id === selectedItem?._id) || null;
 
-  const handleSaveEdit = (updatedFields) => {
+  const handleSaveEdit = (updatedItem) => {
     setVaultItems((currentItems) =>
       currentItems.map((vaultItem) =>
-        vaultItem._id === itemToEdit._id
-          ? { ...vaultItem, ...updatedFields }
-          : vaultItem,
+        vaultItem._id === updatedItem._id ? updatedItem : vaultItem,
       ),
     );
     setItemToEdit(null);
+    setToastMessage("Vault item updated successfully.");
+    setTimeout(() => {
+      setToastMessage("");
+    }, 3000);
   };
+
 
   const handleToggleFavorite = (clickedItem) => {
     setVaultItems((currentItems) =>
@@ -150,7 +157,10 @@ const Vault = () => {
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
                     onSelect={setSelectedItem}
-                    onEdit={setItemToEdit}
+                    onEdit={(item) => {
+                      setSelectedItem(null);
+                      setItemToEdit(item);
+                    }}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setItemToDelete}
                   />
@@ -165,7 +175,10 @@ const Vault = () => {
                     openMenuId={openMenuId}
                     setOpenMenuId={setOpenMenuId}
                     onSelect={setSelectedItem}
-                    onEdit={setItemToEdit}
+                    onEdit={(item) => {
+                      setSelectedItem(null);
+                      setItemToEdit(item);
+                    }}
                     onToggleFavorite={handleToggleFavorite}
                     onDelete={setItemToDelete}
                   />
@@ -205,6 +218,7 @@ const Vault = () => {
         onClose={() => setItemToDelete(null)}
         onConfirm={handleConfirmDelete}
       />
+      {toastMessage && <Toast message={toastMessage} />}
     </>
   );
 };

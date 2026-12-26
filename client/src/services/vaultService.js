@@ -13,8 +13,15 @@ export const getVaultItems = async () => {
   return response.data;
 };
 
-
 export const getVaultItemById = async (itemId) => {
   const response = await apiClient.get(API_ENDPOINT.VAULT.GET_BY_ID(itemId));
+  return response.data;
+};
+
+export const updateVaultItemById = async (itemId, updatedData) => {
+  const response = await apiClient.patch(
+    API_ENDPOINT.VAULT.UPDATE(itemId),
+    updatedData,
+  );
   return response.data;
 };

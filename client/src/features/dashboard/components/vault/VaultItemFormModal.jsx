@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { vaultItemSchema } from "../../schemas/vaultItem.schema";
 import useCreateVaultItem from "../../hooks/useCreateVaultItem";
+import useUpdateVaultItem from "../../hooks/useUpdateVaultItem";
 
 import Button from "../../../../components/ui/Button";
 
@@ -36,7 +37,9 @@ const VaultItemFormModal = ({
 }) => {
   const [selectedType, setSelectedType] = useState("login");
 
-  const { createItem, error: apiError } = useCreateVaultItem();
+  const { createItem, error: createError } = useCreateVaultItem();
+  const { updateVaultItem, error: updateError } = useUpdateVaultItem();
+  const apiError = createError || updateError;
 
   const isEditMode = Boolean(initialItem);
 
@@ -46,7 +49,7 @@ const VaultItemFormModal = ({
     setValue,
     watch,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isDirty },
   } = useForm({
     resolver: zodResolver(vaultItemSchema),
     defaultValues: {
@@ -173,38 +176,32 @@ const VaultItemFormModal = ({
   };
 
   // Handle form submission
-  /* const onSubmit = async (data) => {
-    try {
-      if (isEditMode) {
-        await onSave?.(data);
-      } else {
-        const payload = getPayload(data);
-        await createItem(payload);
-      }
 
-      reset();
-      onClose();
-    } catch (error) {
-      // API error is stored by useCreateVaultItem
-      console.error("Vault item save failed:", error);
-    }
-  }; */
-  const onSubmit = async (data) => {
-    try {
-      if (isEditMode) {
-        await onSave?.(data);
-      } else {
+    const onSubmit = async (data) => {
+      try {
         const payload = getPayload(data);
-        await createItem(payload);
-      }
 
-      reset();
-      onClose();
-      onSaveSuccess?.();
-    } catch (error) {
-      console.error("Vault item save failed:", error);
-    }
-  };
+        if (isEditMode) {
+          if (!isDirty) {
+            onClose();
+            return;
+          }
+          const { type, ...updatePayload } = payload;
+          const updated = await updateVaultItem(initialItem._id, updatePayload);
+          if (!updated) return;
+          onSave?.(updated);
+        } else {
+          await createItem(payload);
+        }
+
+        reset();
+        onClose();
+        onSaveSuccess?.();
+      } catch (error) {
+        console.error("Vault item save failed:", error);
+      }
+    };
+
 
   if (!isOpen) return null;
 
@@ -278,7 +275,7 @@ const VaultItemFormModal = ({
             variant="primary"
             size="md"
             onClick={handleSubmit(onSubmit)}
-            disabled={isSubmitting}>
+            disabled={isSubmitting || (isEditMode && !isDirty)}>
             {isSubmitting
               ? "Saving..."
               : isEditMode

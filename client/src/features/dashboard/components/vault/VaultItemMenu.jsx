@@ -12,7 +12,7 @@ const VaultItemMenu = ({
   const menuRef = useRef(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
-  const isOpen = openMenuId === item.id;
+  const isOpen = openMenuId === item._id;
 
   const handleToggle = (e) => {
     e.stopPropagation();
@@ -38,7 +38,7 @@ const VaultItemMenu = ({
         : Math.max(8, rect.top - menuHeight - 8);
 
     setPosition({ top, left });
-    setOpenMenuId(item.id);
+    setOpenMenuId(item._id);
   };
 
   useEffect(() => {
@@ -81,7 +81,9 @@ const VaultItemMenu = ({
           }}
           className="rounded-xl border border-border bg-bg-tertiary p-2 shadow-xl">
           <button
-            onClick={() => {
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
               onEdit?.(item);
               setOpenMenuId(null);
             }}

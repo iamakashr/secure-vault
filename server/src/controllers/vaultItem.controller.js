@@ -46,20 +46,15 @@ const updateVaultItem = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const userId = req.user._id;
 
-  const vaultItem = await VaultItem.findOne({
-    _id: id,
-    user: userId,
-  });
-
-  if (!vaultItem) {
-    throw new ApiError(404, "Vault item not found");
-  }
-
   const updatedItem = await VaultItem.findOneAndUpdate(
     { _id: id, user: userId },
     { $set: req.body },
     { new: true, runValidators: true },
   );
+
+  if (!updatedItem) {
+    throw new ApiError(404, "Vault item not found");
+  }
 
   return res
     .status(200)
