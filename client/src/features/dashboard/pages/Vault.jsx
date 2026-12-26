@@ -10,7 +10,7 @@ import DeleteVaultItemDialog from "../components/vault/DeleteVaultItemDialog.jsx
 import VaultItemFormModal from "../components/vault/VaultItemFormModal.jsx";
 import VaultItemDetailsDrawer from "../components/vault/VaultItemDetailsDrawer.jsx";
 import Toast from "../../../components/ui/Toast.jsx";
-
+import useDeleteVaultItem from "../hooks/useDeleteVaultItem.js";
 
 const categoryTypes = {
   All: "all",
@@ -24,6 +24,11 @@ const Vault = () => {
   const { vaultRefreshKey } = useOutletContext() || {};
   const { vaultItems, setVaultItems, isLoading, error, fetchVaultItems } =
     useGetVaultItems();
+  const {
+    deleteVaultItem,
+    isLoading: isDeleting,
+    error: deleteError,
+  } = useDeleteVaultItem();
 
   useEffect(() => {
     fetchVaultItems();
@@ -39,7 +44,6 @@ const Vault = () => {
   const [itemToEdit, setItemToEdit] = useState(null);
   const [itemToDelete, setItemToDelete] = useState(null);
   const [toastMessage, setToastMessage] = useState("");
-
 
   const activeSelectedItem =
     vaultItems.find((item) => item._id === selectedItem?._id) || null;
@@ -57,7 +61,6 @@ const Vault = () => {
     }, 3000);
   };
 
-
   const handleToggleFavorite = (clickedItem) => {
     setVaultItems((currentItems) =>
       currentItems.map((vaultItem) =>
@@ -68,12 +71,31 @@ const Vault = () => {
     );
   };
 
-  const handleConfirmDelete = () => {
-    setVaultItems((currentItems) =>
-      currentItems.filter((vaultItem) => vaultItem._id !== itemToDelete._id),
-    );
-    setItemToDelete(null);
-  };
+    const handleConfirmDelete = async () => {
+      if (!itemToDelete) return;
+
+      const deleted = await deleteVaultItem(itemToDelete._id);
+      if (!deleted) return;
+
+      setVaultItems((currentItems) =>
+        currentItems.filter((vaultItem) => vaultItem._id !== itemToDelete._id),
+      );
+
+      if (currentPage > 1 && paginatedItems.length === 1) {
+        setCurrentPage((prev) => prev - 1);
+      }
+
+      if (selectedItem?._id === itemToDelete._id) {
+        setSelectedItem(null);
+      }
+
+      setItemToDelete(null);
+      setToastMessage("Vault item deleted successfully.");
+      setTimeout(() => {
+        setToastMessage("");
+      }, 3000);
+    };
+
 
   const filteredItems =
     activeCategory === "All"
@@ -215,9 +237,12 @@ const Vault = () => {
 
       <DeleteVaultItemDialog
         item={itemToDelete}
+        isDeleting={isDeleting}
+        error={deleteError}
         onClose={() => setItemToDelete(null)}
         onConfirm={handleConfirmDelete}
       />
+
       {toastMessage && <Toast message={toastMessage} />}
     </>
   );

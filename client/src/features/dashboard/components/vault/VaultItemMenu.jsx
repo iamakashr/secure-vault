@@ -105,7 +105,9 @@ const VaultItemMenu = ({
           <div className="my-1 border-t border-border" />
 
           <button
-            onClick={() => {
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
               onDelete?.(item);
               setOpenMenuId(null);
             }}

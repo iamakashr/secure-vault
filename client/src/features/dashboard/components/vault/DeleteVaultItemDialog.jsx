@@ -1,10 +1,18 @@
-const DeleteVaultItemDialog = ({ item, onClose, onConfirm }) => {
+const DeleteVaultItemDialog = ({
+  item,
+  isDeleting = false,
+  error = null,
+  onClose,
+  onConfirm,
+}) => {
   if (!item) return null;
 
   return (
     <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+      onClick={() => {
+        if (!isDeleting) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4 backdrop-blur-[2px]">
       <div
         onClick={(e) => e.stopPropagation()}
         className="w-full max-w-md rounded-2xl border border-border bg-bg-tertiary p-6 shadow-2xl">
@@ -13,18 +21,22 @@ const DeleteVaultItemDialog = ({ item, onClose, onConfirm }) => {
           This removes the item from your vault. You can't undo this.
         </p>
 
+        {error && <p className="mt-3 text-sm text-danger">{error}</p>}
+
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border bg-bg-secondary px-4 py-2 text-sm font-medium text-text hover:bg-surface-raised">
+            disabled={isDeleting}
+            className="rounded-lg border border-border bg-bg-secondary px-4 py-2 text-sm font-medium text-text hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-50">
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg border border-danger/40 bg-danger-soft px-4 py-2 text-sm font-medium text-danger hover:bg-danger/20">
-            Delete
+            disabled={isDeleting}
+            className="rounded-lg border border-danger/40 bg-danger-soft px-4 py-2 text-sm font-medium text-danger hover:bg-danger/20 disabled:cursor-not-allowed disabled:opacity-50">
+            {isDeleting ? "Deleting..." : "Delete"}
           </button>
         </div>
       </div>

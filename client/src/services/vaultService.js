@@ -25,3 +25,8 @@ export const updateVaultItemById = async (itemId, updatedData) => {
   );
   return response.data;
 };
+
+export const deleteVaultItemById = async (itemId) => {
+  const response = await apiClient.delete(API_ENDPOINT.VAULT.DELETE(itemId));
+  return response.data;
+};

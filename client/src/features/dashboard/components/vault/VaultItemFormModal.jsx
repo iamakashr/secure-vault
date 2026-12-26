@@ -210,7 +210,7 @@ const VaultItemFormModal = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4">
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#060a11]/75 p-4 backdrop-blur-[2px]">
       <div
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-[90vh] w-full max-w-115 flex-col overflow-hidden rounded-[20px] border border-border-intense bg-bg-tertiary p-6 shadow-2xl">
